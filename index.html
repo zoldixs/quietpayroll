@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuietPayroll — Private Team Payroll, Explained by Doing</title>
+<meta name="description" content="Run a private team payroll on BNB Chain with AnomaPay's shielded pool model and see exactly what the public, each employee, and an auditor can and cannot see.">
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--ink:#e8eef7;--muted:#93a4bb;--accent:#f0b90b;--good:#2ebd85;--bad:#f6465d;--line:#24314a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header,main,footer{max-width:720px;margin:0 auto;padding:16px}
+.brand{font-size:1.6rem;font-weight:800}
+.tagline{font-size:1.05rem;margin:.25rem 0}
+.synthetic{color:var(--accent);font-size:.85rem;border:1px solid var(--accent);border-radius:8px;padding:6px 10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+h2{font-size:1.1rem;margin:0 0 12px}
+.who{display:block;font-size:.8rem;color:var(--muted);font-weight:400}
+.member{display:grid;grid-template-columns:1fr 1fr 110px 36px;gap:8px;margin-bottom:8px}
+input{background:#0d1626;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;font-size:1rem}
+button{background:#1b2942;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:1rem;cursor:pointer}
+button.primary{background:var(--accent);color:#111;font-weight:700;width:100%;padding:14px;margin-top:12px}
+.total{margin-top:12px;font-size:1.05rem}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+#timeline{padding-left:20px} #timeline li{margin:6px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#111;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+.hidden-cell{color:var(--muted);letter-spacing:2px}
+.seen{color:var(--bad)} .shielded{color:var(--good)}
+.switch{display:flex;gap:10px;align-items:center;font-size:1rem}
+.switch input{width:auto;transform:scale(1.4)}
+.check{padding-left:20px} .check li{margin:10px 0}
+.check em{color:var(--muted);font-size:.85rem}
+footer{color:var(--muted);font-size:.9rem}
+a{color:var(--accent)}
+@media(max-width:520px){.member{grid-template-columns:1fr 96px 36px}.member .role{display:none}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🛡️ QuietPayroll</div>
+  <p class="tagline">Private team payroll on BNB Chain, explained by doing.</p>
+  <p class="synthetic">Interactive simulator · synthetic team data · no real funds move · model follows AnomaPay's shielded pool</p>
+</header>
+
+<main>
+  <section id="builder" aria-labelledby="builder-h">
+    <h2 id="builder-h">1 · Build the payroll <span class="who">Employer view — you see everything</span></h2>
+    <div id="team"></div>
+    <button id="add" type="button">+ Add teammate</button>
+    <div class="total">Payroll total: <strong id="total">0</strong> USDT <span class="muted">(BNB Smart Chain)</span></div>
+    <button id="run" type="button" class="primary">Shield &amp; pay</button>
+    <ol id="timeline" aria-live="polite"></ol>
+    <p class="muted small">Simulation is sped up. Real AnomaPay proof generation takes ~20s per resource pair (Anoma docs).</p>
+  </section>
+
+  <section id="lenses" aria-labelledby="lenses-h">
+    <h2 id="lenses-h">2 · Who can see what? <span class="who">Same payroll, three lenses</span></h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-lens="public" aria-selected="true">🌐 Public explorer</button>
+      <button role="tab" data-lens="employee" aria-selected="false">👤 Employee</button>
+      <button role="tab" data-lens="auditor" aria-selected="false">🔎 Auditor</button>
+    </div>
+    <div id="lens-body"></div>
+  </section>
+
+  <section id="compare" aria-labelledby="compare-h">
+    <h2 id="compare-h">3 · Public vs shielded <span class="who">The same salaries, two worlds</span></h2>
+    <label class="switch"><input type="checkbox" id="shielded-toggle" checked> Shielded (AnomaPay model)</label>
+    <div id="compare-body"></div>
+  </section>
+
+  <section id="checklist" aria-labelledby="checklist-h">
+    <h2 id="checklist-h">4 · Before you shield <span class="who">Honest limits, no overclaim</span></h2>
+    <ul class="check">
+      <li><strong>Edges are visible.</strong> Shielding and unshielding interact with forwarder contracts via Permit2 — those addresses and amounts are on-chain. <em>Anoma docs</em></li>
+      <li><strong>Proving service sees metadata.</strong> It receives witness data to generate proofs; it cannot steal funds (your authority key stays with you), but it does see transaction metadata while processing. <em>Anoma docs</em></li>
+      <li><strong>Inside the pool:</strong> sender, amount, and receiver of a shielded transfer are hidden; the pool's total balance is public. <em>Anoma docs</em></li>
+      <li><strong>Watch correlation.</strong> Unique amounts and tight timing at the shield/unshield edges can link deposits to withdrawals. <em>Our guidance</em></li>
+      <li><strong>Back up your keyring.</strong> Losing it means losing access to shielded funds; never share serialized keyring material. <em>Our guidance</em></li>
+    </ul>
+    <p class="muted small">QuietPayroll never claims “fully anonymous”. Privacy here means: salaries and employee linkage stay inside the pool — with the limits above.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Built for the BNB Chain Privacy Hackathon, AnomaPay track “Onchain Privacy Made Easy”. LLM-assisted project, disclosed honestly. Simulator only — no custody, no real transactions.</p>
+  <p class="muted small">Service status note: in November 2026 AnomaPay paused its RISC Zero verifier after external proof-system vulnerabilities were disclosed; deposits were safe but temporarily inaccessible until the protocol adapter upgrade (V2, late November 2026). This simulator does not depend on live AnomaPay service and moves no funds.</p>
+  <p><a href="https://docs.anoma.net/anoma-pay-introduction">AnomaPay docs</a> · <a href="https://docs.anoma.net/anoma-pay-privacy-guarantees">Privacy guarantees</a></p>
+</footer>
+
+<script>
+"use strict";
+// QuietPayroll simulator — synthetic data only, no real funds, no network calls.
+// Single source of truth: `team`; every lens and total derives from it.
+
+const team = [
+  { name: "Alya", role: "Engineer", amount: 3200 },
+  { name: "Bima", role: "Designer", amount: 2600 },
+  { name: "Citra", role: "Operations", amount: 2100 },
+  { name: "Dimas", role: "Support", amount: 1500 },
+];
+let paid = false;
+let lens = "public";
+
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => n.toLocaleString("en-US");
+const total = () => team.reduce((s, m) => s + (Number(m.amount) || 0), 0);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function renderTeam() {
+  $("#team").innerHTML = team.map((m, i) => `
+    <div class="member">
+      <input aria-label="Name" value="${esc(m.name)}" data-i="${i}" data-k="name">
+      <input class="role" aria-label="Role" value="${esc(m.role)}" data-i="${i}" data-k="role">
+      <input aria-label="Amount USDT" type="number" min="0" value="${m.amount}" data-i="${i}" data-k="amount">
+      <button type="button" data-remove="${i}" aria-label="Remove ${esc(m.name)}">✕</button>
+    </div>`).join("");
+  $("#total").textContent = fmt(total());
+}
+
+function renderLens() {
+  const el = $("#lens-body");
+  if (!paid) {
+    el.innerHTML = `<p class="muted">Run “Shield &amp; pay” above first — then inspect the same payroll through each lens.</p>`;
+    return;
+  }
+  if (lens === "public") {
+    el.innerHTML = `
+      <p>Anyone with a block explorer sees the pool, not the people:</p>
+      <table>
+        <tr><th>Shielded pool (USDT)</th><td>+${fmt(total())} shielded at the edge, then internal transfers</td></tr>
+        <tr><th>Salaries</th><td class="hidden-cell shielded">hidden inside pool</td></tr>
+        <tr><th>Who got paid</th><td class="hidden-cell shielded">not linkable inside pool</td></tr>
+        <tr><th>Visible edge</th><td>Employer shield (Mint via Permit2 forwarder) — address + amount on-chain</td></tr>
+      </table>`;
+  } else if (lens === "employee") {
+    const me = team[0];
+    el.innerHTML = `
+      <p>${esc(me.name)} opens her payslip. She sees only her own:</p>
+      <table>
+        <tr><th>${esc(me.name)} (${esc(me.role)})</th><td>${fmt(me.amount)} USDT ✓</td></tr>
+        ${team.slice(1).map(() => `<tr><th>Coworker</th><td class="hidden-cell shielded">amount hidden</td></tr>`).join("")}
+      </table>
+      <p class="muted small">No salary comparison, no headcount leak, no runway math for competitors.</p>`;
+  } else {
+    el.innerHTML = `
+      <p>The employer shares a scoped receipt — totals plus one chosen payslip:</p>
+      <table>
+        <tr><th>Payroll total</th><td>${fmt(total())} USDT across ${team.length} people</td></tr>
+        <tr><th>Disclosed payslip</th><td>${esc(team[0].name)} — ${fmt(team[0].amount)} USDT</td></tr>
+        <tr><th>Everything else</th><td class="hidden-cell shielded">not disclosed</td></tr>
+      </table>
+      <p class="muted small">UX prototype of selective disclosure — not a cryptographic proof.</p>`;
+  }
+}
+
+function renderCompare() {
+  const shielded = $("#shielded-toggle").checked;
+  $("#compare-body").innerHTML = shielded
+    ? `<table><tr><th>On-chain</th><th>What the world learns</th></tr>
+       <tr><td>Pool total moves</td><td class="shielded">A payroll happened. No salaries, no names.</td></tr></table>`
+    : `<table><tr><th>Plain ERC-20 transfers</th><th>What the world learns</th></tr>
+       ${team.map((m) => `<tr><td>${esc(m.name)}'s wallet</td><td class="seen">${fmt(m.amount)} USDT — salary, timing, employer link</td></tr>`).join("")}
+       <tr><td>Team size</td><td class="seen">${team.length} people · ${fmt(total())} USDT/month burn</td></tr></table>`;
+}
+
+function renderAll() { renderTeam(); renderLens(); renderCompare(); }
+
+$("#team").addEventListener("input", (e) => {
+  const { i, k } = e.target.dataset;
+  if (i === undefined) return;
+  team[i][k] = k === "amount" ? Number(e.target.value) || 0 : e.target.value;
+  $("#total").textContent = fmt(total());
+  renderLens(); renderCompare();
+});
+$("#team").addEventListener("click", (e) => {
+  const i = e.target.dataset.remove;
+  if (i !== undefined && team.length > 1) { team.splice(i, 1); renderAll(); }
+});
+$("#add").addEventListener("click", () => {
+  team.push({ name: "New teammate", role: "Role", amount: 1000 });
+  renderAll();
+});
+$("#run").addEventListener("click", () => {
+  const steps = [
+    `Mint — shield ${fmt(total())} USDT into the AnomaPay pool (edge visible on-chain).`,
+    ...team.map((m) => `Transfer — shielded payment to ${esc(m.name)}: amount and receiver hidden inside the pool.`),
+    "Done — employees can unshield (Burn) to their EVM wallets when they choose; that edge is visible too.",
+  ];
+  $("#timeline").innerHTML = "";
+  steps.forEach((s, i) => setTimeout(() => {
+    const li = document.createElement("li");
+    li.innerHTML = s;
+    $("#timeline").appendChild(li);
+    if (i === steps.length - 1) { paid = true; renderLens(); }
+  }, 450 * (i + 1)));
+});
+document.querySelectorAll(".tabs button").forEach((b) =>
+  b.addEventListener("click", () => {
+    lens = b.dataset.lens;
+    document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+    renderLens();
+  }));
+$("#shielded-toggle").addEventListener("change", renderCompare);
+
+renderAll();
+
+</script>
+</body>
+</html>
