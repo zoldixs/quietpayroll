@@ -8,6 +8,8 @@ Honest limits, up front: the payroll data is synthetic, no real funds move, and 
 
 Built for the BNB Chain Privacy Hackathon, AnomaPay track "Onchain Privacy Made Easy" ($10,000 pool; submission deadline 15 Jan 2027 23:59 UTC).
 
+![QuietPayroll app](app-screenshot.png)
+
 ## Run it
 
 Static site, no build step, no backend, no login:
