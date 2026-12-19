@@ -4,6 +4,8 @@ Private team payroll on BNB Chain, explained by doing.
 
 QuietPayroll lets a small team run a private payroll and see, side by side, exactly what the public, each employee, and an auditor can and cannot see — powered by AnomaPay's shielded pool model.
 
+Honest limits, up front: the payroll data is synthetic, no real funds move, and this is not a live shielded transfer or full anonymity — it models AnomaPay's documented shielded-pool visibility so the privacy trade-offs can be seen and understood.
+
 Built for the BNB Chain Privacy Hackathon, AnomaPay track "Onchain Privacy Made Easy" ($10,000 pool; submission deadline 15 Jan 2027 23:59 UTC).
 
 ## Run it
